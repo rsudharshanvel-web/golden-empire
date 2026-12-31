@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE GOLDEN EMPIRE 3D</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>:root{--background:#0d141c;--foreground:#f1e9d8;--card:#17212b;--content:#202c38;--border:#4a4436;--primary:#2f6fb5;--primary-foreground:#fff;--muted-foreground:#a9a391;--warning:#e8b23a;--error:#b83b32;--success:#72b56a}body{font-family:Georgia,serif}#viewportWrap{box-shadow:inset 0 0 60px #000}</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Top Header & Resource Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            3D
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)] truncate">
+              THE GOLDEN EMPIRE 3D
+            </h1>
+            <p id="turnSubtitle" class="text-xs text-[var(--muted-foreground)]">
+              Year 1 · Turn 1 · Hold 18 provinces or capture both rival capitals
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="soundBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 transition cursor-pointer">
+            Sound: On
+          </button>
+          <button id="helpBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 transition cursor-pointer">
+            Rules
+          </button>
+          <button id="newGameBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 transition cursor-pointer">
+            New Reign
+          </button>
+          <button id="endTurnBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+            End Turn →
+          </button>
+        </div>
+      </div>
+
+      <!-- Resource Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Treasury (Gold)</div>
+          <div class="flex items-baseline justify-between gap-1 mt-0.5">
+            <span id="goldVal" class="text-sm font-bold tabular-nums text-[var(--warning)]">130</span>
+            <span id="goldIncome" class="text-xs tabular-nums text-[var(--success)]">+20/t</span>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Granaries (Food)</div>
+          <div class="flex items-baseline justify-between gap-1 mt-0.5">
+            <span id="foodVal" class="text-sm font-bold tabular-nums text-[var(--foreground)]">85</span>
+            <span id="foodIncome" class="text-xs tabular-nums text-[var(--success)]">+12/t</span>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Garrison Ready</div>
+          <div class="flex items-baseline justify-between gap-1 mt-0.5">
+            <span id="armyVal" class="text-sm font-bold tabular-nums text-[var(--foreground)]">26</span>
+            <span class="text-xs tabular-nums text-[var(--muted-foreground)]">troops</span>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Provinces Held</div>
+          <div class="flex items-baseline justify-between gap-1 mt-0.5">
+            <span id="landVal" class="text-sm font-bold tabular-nums text-[var(--primary)]">3 / 18</span>
+            <span class="text-xs tabular-nums text-[var(--muted-foreground)]">goal</span>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-3 py-2 col-span-2 sm:col-span-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Imperial Renown</div>
+          <div class="flex items-baseline justify-between gap-1 mt-0.5">
+            <span id="renownVal" class="text-sm font-bold tabular-nums text-[var(--foreground)]">50</span>
+            <span class="text-xs text-[var(--muted-foreground)]">1000 wins</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3D Tactical Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- 3D Viewport Column -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">
+            3D Imperial Realm — Drag to orbit · Scroll to zoom · Click province
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="rotLeftBtn" type="button" title="Rotate Left" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 cursor-pointer">↺</button>
+            <button id="rotRightBtn" type="button" title="Rotate Right" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 cursor-pointer">↻</button>
+            <button id="zoomInBtn" type="button" title="Zoom In" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 cursor-pointer">+</button>
+            <button id="zoomOutBtn" type="button" title="Zoom Out" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 cursor-pointer">−</button>
+            <button id="resetCamBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 cursor-pointer">Reset View</button>
+          </div>
+        </div>
+
+        <div id="viewportWrap" class="relative w-full rounded-lg border border-[var(--border)] overflow-hidden select-none touch-none">
+          <canvas id="glCanvas" class="w-full block cursor-grab active:cursor-grabbing"></canvas>
+          <canvas id="labelCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--warning)]"></span>
+              Golden Empire
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--error)]"></span>
+              Crimson Khanate
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--primary)]"></span>
+              Azure League
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block border border-[var(--border)] bg-[var(--content)]"></span>
+              Neutral
+            </span>
+          </div>
+          <span id="renderModeBadge" class="text-xs text-[var(--muted-foreground)]">WebGL 3D</span>
+        </div>
+
+        <!-- Chronicle Log -->
+        <div class="border-t border-[var(--border)] pt-2.5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Royal Chronicle</div>
+          <ul id="logList" class="space-y-1 text-xs text-[var(--foreground)]"></ul>
+        </div>
+      </section>
+
+      <!-- Province Inspector & Actions Column -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <div>
+              <div id="tileFaction" class="text-xs font-medium text-[var(--muted-foreground)]">Select a province</div>
+              <h2 id="tileName" class="text-base font-bold text-[var(--foreground)]">—</h2>
+            </div>
+            <span id="tileBadge" class="text-xs px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] shrink-0">
+              Terrain
+            </span>
+          </div>
+
+          <div id="tileDetails" class="space-y-2 text-xs text-[var(--muted-foreground)]">
+            Click any 3D territory on the map to inspect its garrison, yield, and imperial commands.
+          </div>
+
+          <div id="actionPanel" class="space-y-2 pt-1"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">3D Controls & Tactics</div>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Orbit & Zoom:</strong> Drag anywhere on the 3D map to rotate/tilt, scroll to zoom, or use the camera toolbar.</li>
+            <li><strong class="text-[var(--foreground)]">Build & Prosper:</strong> Construct Gold Mines, Granaries, Grand Bazaars, and Stone Fortresses in 3D on your tiles.</li>
+            <li><strong class="text-[var(--foreground)]">Conquer:</strong> Recruit troops, reinforce border provinces, and march onto adjacent rival or neutral lands.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Royal Decree / Event Modal -->
+  <div id="eventModal" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-md w-full p-4 sm:p-5 space-y-3 shadow-xl">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[var(--warning)]">Royal Decree</div>
+      <h3 id="eventTitle" class="text-base font-bold text-[var(--foreground)]"></h3>
+      <p id="eventDesc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
+      <div id="eventChoices" class="space-y-2 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- Rules / Victory / Defeat Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-md w-full p-4 sm:p-5 space-y-3 shadow-xl">
+      <h3 id="infoTitle" class="text-base font-bold text-[var(--foreground)]"></h3>
+      <div id="infoBody" class="text-xs leading-relaxed text-[var(--muted-foreground)] space-y-2"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="infoPrimaryBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const COLS = 6;
+      const ROWS = 5;
+      const TILE_STEP = 2.25;
+      const WIN_PROVINCES = 18;
+      const WIN_RENOWN = 1000;
+      const STORAGE_KEY = 'golden_empire_save_v1';
+
+      const FACTION = {
+        NEUTRAL: 'neutral',
+        PLAYER: 'player',
+        CRIMSON: 'crimson',
+        AZURE: 'azure'
+      };
+
+      const TERRAIN = {
+        PLAINS: { id: 'plains', label: 'Plains', gold: 4, food: 6, defBonus: 0, icon: '🌾', h: 0.28 },
+        HILLS: { id: 'hills', label: 'Gold Hills', gold: 9, food: 3, defBonus: 2, icon: '⛰️', h: 0.56 },
+        FOREST: { id: 'forest', label: 'Timberland', gold: 5, food: 4, defBonus: 3, icon: '🌲', h: 0.36 },
+        OASIS: { id: 'oasis', label: 'River Valley', gold: 6, food: 8, defBonus: 1, icon: '💧', h: 0.22 },
+        PEAK: { id: 'peak', label: 'High Mine', gold: 12, food: 1, defBonus: 4, icon: '⛏️', h: 0.78 }
+      };
+
+      const BUILDINGS = {
+        none: { name: 'Undeveloped', gold: 0, food: 0, def: 0, costGold: 0, costFood: 0, badge: '' },
+        mine: { name: 'Gold Mine', gold: 10, food: 0, def: 0, costGold: 45, costFood: 10, badge: '⛏' },
+        granary: { name: 'Granary', gold: 2, food: 10, def: 0, costGold: 35, costFood: 5, badge: '🌾' },
+        market: { name: 'Grand Bazaar', gold: 14, food: 4, def: 0, costGold: 65, costFood: 15, badge: '⚖' },
+        fort: { name: 'Stone Fortress', gold: 0, food: 0, def: 8, costGold: 55, costFood: 15, badge: '🏰' }
+      };
+
+      const PROVINCE_NAMES = [
+        'Aurelia Gate', 'Sunspire', 'Amber Reach', 'Silverford', 'Ironpeak', 'Frostwatch',
+        'Goldcrest', 'Dawnvale', 'Saffron Bay', 'Redmarch', 'Highcrag', 'Mistwood',
+        'Citadel Sol', 'Crownlands', 'Verdant Keep', 'Ashenford', 'Gilded Shore', 'Bluewater',
+        'Oakhaven', 'Dusthollow', 'Briarwall', 'Kestrel Ridge', 'Coralhaven', 'Stormgarde',
+        'Cinderfall', 'Duneward', 'Emerald Basin', 'Thornfield', 'Starhaven', 'Sapphire Port'
+      ];
+
+      const EVENTS = [
+        {
+          title: 'Merchant Caravan at the Golden Gate',
+          desc: 'Silks and spices arrive from distant southern realms. Merchants seek royal protection or heavy customs tariffs.',
+          choices: [
+            { label: 'Tax the Caravan (+55 Gold, -10 Renown)', fn: (s) => { s.gold += 55; s.renown = Math.max(0, s.renown - 10); return 'Collected 55 Gold in tariffs.'; } },
+            { label: 'Sponsor Free Trade (-25 Gold, +60 Renown)', condition: (s) => s.gold >= 25, fn: (s) => { s.gold -= 25; s.renown += 60; return 'Merchants sing praises of the Crown (+60 Renown).'; } }
+          ]
+        },
+        {
+          title: 'Abundant Autumn Harvest',
+          desc: 'Warm rains blessed the river valleys. The royal stewards ask how to distribute the surplus grain.',
+          choices: [
+            { label: 'Store in Royal Granaries (+45 Food)', fn: (s) => { s.food += 45; return 'Granaries overflow with 45 Food.'; } },
+            { label: 'Feast for the Legions (+10 Troops in Capital, +25 Renown)', fn: (s) => { const cap = s.tiles.find(t => t.owner === FACTION.PLAYER && t.isCapital) || s.tiles.find(t => t.owner === FACTION.PLAYER); if (cap) cap.garrison += 10; s.renown += 25; return '10 eager soldiers joined the royal capital!'; } }
+          ]
+        },
+        {
+          title: 'Rich Gold Vein Struck',
+          desc: 'Miners unearthed a shimmering seam beneath the hills, though excavation strains food rations.',
+          choices: [
+            { label: 'Excavate Full Vein (-20 Food, +80 Gold)', condition: (s) => s.food >= 20, fn: (s) => { s.food -= 20; s.gold += 80; return 'Smelted 80 Gold into the imperial vault!'; } },
+            { label: 'Modest Dig (+30 Gold)', fn: (s) => { s.gold += 30; return 'Recovered 30 Gold safely.'; } }
+          ]
+        },
+        {
+          title: 'Mercenary Band Offers Service',
+          desc: 'Veteran lancers offer their blades to whichever ruler pays their retainer first.',
+          choices: [
+            { label: 'Hire Lancers (-50 Gold, +14 Troops in Capital)', condition: (s) => s.gold >= 50, fn: (s) => { s.gold -= 50; const cap = s.tiles.find(t => t.owner === FACTION.PLAYER && t.isCapital) || s.tiles.find(t => t.owner === FACTION.PLAYER); if (cap) cap.garrison += 14; return '14 veteran lancers joined your capital.'; } },
+            { label: 'Decline Politely (+15 Renown)', fn: (s) => { s.renown += 15; return 'Saved treasury gold and gained +15 Renown.'; } }
+          ]
+        }
+      ];
+
+      let state = null;
+      let selectedIndex = null;
+      let hoveredIndex = null;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let particles = [];
+      let cam = { yaw: -0.42, pitch: 0.78, dist: 17.5 };
+      let dragState = { active: false, moved: false, startX: 0, startY: 0, lastX: 0, lastY: 0 };
+
+      const glCanvas = document.getElementById('glCanvas');
+      const labelCanvas = document.getElementById('labelCanvas');
+      const labelCtx = labelCanvas.getContext('2d');
+      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false }) ||
+                 glCanvas.getContext('experimental-webgl', { antialias: true, alpha: false });
+
+      if (!gl) {
+        document.getElementById('renderModeBadge').textContent = '2D Fallback (WebGL unavailable)';
+      }
+
+      // ---- Sound Effects ----
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === 'select') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else if (type === 'build') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.setValueAtTime(440, now + 0.07);
+            osc.frequency.setValueAtTime(554, now + 0.14);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          } else if (type === 'victory') {
+            osc.type = 'triangle';
+            [440, 554, 659, 880].forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.09));
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          } else if (type === 'battle') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } else if (type === 'turn') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(392, now);
+            osc.frequency.setValueAtTime(493.88, now + 0.08);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          }
+        } catch (_) {}
+      }
+
+      // ---- 4x4 Matrix Math ----
+      function mat4Perspective(fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1
+        ]);
+      }
+
+      function mat4Multiply(a, b) {
+        const out = new Float32Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function mat4Invert(m) {
+        const out = new Float32Array(16);
+        const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+        const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+        const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+        const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+        const b00 = a00 * a11 - a01 * a10;
+        const b01 = a00 * a12 - a02 * a10;
+        const b02 = a00 * a13 - a03 * a10;
+        const b03 = a01 * a12 - a02 * a11;
+        const b04 = a01 * a13 - a03 * a11;
+        const b05 = a02 * a13 - a03 * a12;
+        const b06 = a20 * a31 - a21 * a30;
+        const b07 = a20 * a32 - a22 * a30;
+        const b08 = a20 * a33 - a23 * a30;
+        const b09 = a21 * a32 - a22 * a31;
+        const b10 = a21 * a33 - a23 * a31;
+        const b11 = a22 * a33 - a23 * a32;
+
+        let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+        if (!det) return null;
+        det = 1.0 / det;
+
+        out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+        out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+        out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+        out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+        out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+        out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+        out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+        out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+        out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+        out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+        out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+        out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+        out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+        out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+        out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+        out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+        return out;
+      }
+
+      function transformPoint(m, x, y, z) {
+        const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+        const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+        const cz = m[2] * x + m[6] * y + m[10] * z + m[14];
+        const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+        return [cx / cw, cy / cw, cz / cw, cw];
+      }
+
+      function getTileWorldPos(t) {
+        return [
+          (t.c - (COLS - 1) / 2) * TILE_STEP,
+          0,
+          (t.r - (ROWS - 1) / 2) * TILE_STEP
+        ];
+      }
+
+      function getViewportSize() {
+        const wrap = document.getElementById('viewportWrap');
+        const w = Math.max(320, wrap.clientWidth || 640);
+        const h = Math.round(Math.min(540, Math.max(340, w * 0.65)));
+        return { width: w, height: h };
+      }
+
+      function getCameraMatrices() {
+        const { width, height } = getViewportSize();
+        const eye = [
+          cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+          cam.dist * Math.sin(cam.pitch),
+          cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
+        ];
+        const proj = mat4Perspective(Math.PI / 4, width / height, 0.5, 90);
+        const view = mat4LookAt(eye, [0, 0.35, 0], [0, 1, 0]);
+        return { vp: mat4Multiply(proj, view), width, height, eye };
+      }
+
+      // ---- WebGL Mesh Builder ----
+      function createMeshBuilder() {
+        const data = [];
+        function pushTri(p1, p2, p3, n, c) {
+          data.push(
+            p1[0], p1[1], p1[2], n[0], n[1], n[2], c[0], c[1], c[2],
+            p2[0], p2[1], p2[2], n[0], n[1], n[2], c[0], c[1], c[2],
+            p3[0], p3[1], p3[2], n[0], n[1], n[2], c[0], c[1], c[2]
+          );
+        }
+        function addBox(cx, cy, cz, sx, sy, sz, col) {
+          const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+          const x0 = cx - hx, x1 = cx + hx;
+          const y0 = cy - hy, y1 = cy + hy;
+          const z0 = cz - hz, z1 = cz + hz;
+          // Top (+Y)
+          pushTri([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0], col);
+          pushTri([x0, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], col);
+          // Bottom (-Y)
+          pushTri([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [0, -1, 0], col);
+          pushTri([x0, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], col);
+          // Front (+Z)
+          pushTri([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [0, 0, 1], col);
+          pushTri([x0, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], col);
+          // Back (-Z)
+          pushTri([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [0, 0, -1], col);
+          pushTri([x1, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], col);
+          // Right (+X)
+          pushTri([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [1, 0, 0], col);
+          pushTri([x1, y0, z1], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], col);
+          // Left (-X)
+          pushTri([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [-1, 0, 0], col);
+          pushTri([x0, y0, z0], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], col);
+        }
+        function addPyramid(cx, yBase, cz, radius, height, sides, col) {
+          const apex = [cx, yBase + height, cz];
+          for (let i = 0; i < sides; i++) {
+            const a0 = (i / sides) * Math.PI * 2 + Math.PI / sides;
+            const a1 = ((i + 1) / sides) * Math.PI * 2 + Math.PI / sides;
+            const p1 = [cx + Math.cos(a0) * radius, yBase, cz + Math.sin(a0) * radius];
+            const p2 = [cx + Math.cos(a1) * radius, yBase, cz + Math.sin(a1) * radius];
+            const ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
+            const vx = apex[0] - p1[0], vy = apex[1] - p1[1], vz = apex[2] - p1[2];
+            let nx = uy * vz - uz * vy;
+            let ny = uz * vx - ux * vz;
+            let nz = ux * vy - uy * vx;
+            const len = Math.hypot(nx, ny, nz) || 1;
+            // Ensure normal points outward from center
+            if (nx * (p1[0] - cx) + nz * (p1[2] - cz) < 0) {
+              nx = -nx; ny = -ny; nz = -nz;
+            }
+            pushTri(p1, apex, p2, [nx / len, ny / len, nz / len], col);
+          }
+        }
+        return { addBox, addPyramid, toFloat32: () => new Float32Array(data) };
+      }
+
+      // ---- WebGL Program Setup ----
+      let glProg = null;
+      let staticBuf = null;
+      let staticCount = 0;
+      let dynamicBuf = null;
+
+      function initWebGL() {
+        if (!gl) return;
+        const vsSrc = `
+          attribute vec3 aPos;
+          attribute vec3 aNormal;
+          attribute vec3 aColor;
+          uniform mat4 uMVP;
+          varying vec3 vNormal;
+          varying vec3 vColor;
+          varying vec3 vPos;
+          void main() {
+            gl_Position = uMVP * vec4(aPos, 1.0);
+            vNormal = aNormal;
+            vColor = aColor;
+            vPos = aPos;
+          }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          varying vec3 vNormal;
+          varying vec3 vColor;
+          varying vec3 vPos;
+          uniform vec3 uSunDir;
+          uniform vec3 uFogColor;
+          uniform float uTime;
+          uniform float uSnow;
+          void main() {
+            vec3 n = normalize(vNormal);
+            float diff = max(dot(n, normalize(uSunDir)), 0.0);
+            float hemi = 0.5 + 0.5 * n.y;
+            vec3 base = vColor;
+            float grain = fract(sin(dot(floor(vPos.xz * 18.0), vec2(12.9898, 78.233))) * 43758.5453);
+            bool water = base.g > 0.6 && base.r < 0.2;
+            if (water) {
+              float w = sin(vPos.x * 5.0 + uTime * 1.6) * sin(vPos.z * 4.0 + uTime * 1.2);
+              base = vec3(0.05, 0.24, 0.36) + 0.07 * w + vec3(pow(max(w, 0.0), 6.0) * 0.3);
+            } else {
+              base *= 0.90 + 0.20 * grain;
+              if (n.y > 0.5) base = mix(base, vec3(0.90, 0.93, 0.97), uSnow * (0.35 + 0.3 * grain));
+            }
+            vec3 lit = base * (vec3(0.30, 0.34, 0.44) + 0.20 * hemi + vec3(0.68, 0.58, 0.42) * diff);
+            float dist = length(vPos);
+            float fog = clamp((dist - 15.0) / 28.0, 0.0, 0.30);
+            gl_FragColor = vec4(mix(lit, uFogColor, fog), 1.0);
+          }
+        `;
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        glProg = {
+          prog,
+          aPos: gl.getAttribLocation(prog, 'aPos'),
+          aNormal: gl.getAttribLocation(prog, 'aNormal'),
+          aColor: gl.getAttribLocation(prog, 'aColor'),
+          uMVP: gl.getUniformLocation(prog, 'uMVP'),
+          uSunDir: gl.getUniformLocation(prog, 'uSunDir'),
+          uFogColor: gl.getUniformLocation(prog, 'uFogColor'),
+          uTime: gl.getUniformLocation(prog, 'uTime'),
+          uSnow: gl.getUniformLocation(prog, 'uSnow')
+        };
+        staticBuf = gl.createBuffer();
+        dynamicBuf = gl.createBuffer();
+        gl.enable(gl.DEPTH_TEST);
+      }
+
+      function hexOrRgbToVec3(str, fallback) {
+        if (!str) return fallback;
+        const s = str.trim();
+        if (s.startsWith('#')) {
+          let hex = s.slice(1);
+          if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+          const n = parseInt(hex, 16);
+          if (!Number.isNaN(n)) return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+        }
+        const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m) return [+m[1] / 255, +m[2] / 255, +m[3] / 255];
+        return fallback;
+      }
+
+      function getToken(name, fallback) {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      }
+
+      function rebuildStaticScene() {
+        if (!gl || !state) return;
+        const mb = createMeshBuilder();
+
+        // Ocean / Board slab beneath all tiles
+        mb.addBox(0, -0.34, 0, COLS * TILE_STEP + 1.8, 0.32, ROWS * TILE_STEP + 1.8, [0.10, 0.62, 0.78]);
+        mb.addBox(0, -0.54, 0, COLS * TILE_STEP + 2.2, 0.14, ROWS * TILE_STEP + 2.2, [0.08, 0.10, 0.14]);
+
+        const factionBaseCol = {
+          [FACTION.PLAYER]: [0.85, 0.64, 0.16],
+          [FACTION.CRIMSON]: [0.76, 0.22, 0.24],
+          [FACTION.AZURE]: [0.22, 0.48, 0.85],
+          [FACTION.NEUTRAL]: [0.38, 0.42, 0.47]
+        };
+
+        const terrainTopCol = {
+          plains: [0.46, 0.66, 0.34],
+          hills: [0.64, 0.56, 0.36],
+          forest: [0.24, 0.48, 0.28],
+          oasis: [0.28, 0.58, 0.68],
+          peak: [0.56, 0.55, 0.60]
+        };
+
+        for (const t of state.tiles) {
+          const [wx, , wz] = getTileWorldPos(t);
+          const th = t.terrain.h;
+          const baseC = factionBaseCol[t.owner];
+          const topC = terrainTopCol[t.terrain.id] || terrainTopCol.plains;
+
+          // Faction stone plinth
+          mb.addBox(wx, 0.06, wz, 2.02, 0.42, 2.02, baseC);
+          // Terrain surface cap
+          const blendedTop = t.owner === FACTION.NEUTRAL
+            ? topC
+            : [topC[0] * 0.55 + baseC[0] * 0.45, topC[1] * 0.55 + baseC[1] * 0.45, topC[2] * 0.55 + baseC[2] * 0.45];
+          mb.addBox(wx, 0.27 + th / 2, wz, 1.82, th, 1.82, blendedTop);
+
+          const surfaceY = 0.27 + th;
+          const rnd = (k) => { const v = Math.sin(t.idx * 91.7 + k * 47.3) * 43758.5; return v - Math.floor(v); };
+          for (let k = 0; k < 7; k++) {
+            const x = wx - 0.8 + rnd(k) * 1.6, z = wz - 0.8 + rnd(k + 20) * 0.35;
+            if (t.terrain.id === 'forest') {
+              mb.addBox(x, surfaceY + 0.07, z, 0.05, 0.14, 0.05, [0.35, 0.23, 0.13]);
+              mb.addPyramid(x, surfaceY + 0.10, z, 0.14, 0.25 + rnd(k + 5) * 0.2, 7, [0.12, 0.32, 0.17]);
+              mb.addPyramid(x, surfaceY + 0.24, z, 0.10, 0.22, 7, [0.17, 0.40, 0.21]);
+            } else if (t.terrain.id === 'plains') {
+              mb.addBox(wx + 0.62, surfaceY + 0.02, wz - 0.65 + k * 0.16, 0.45, 0.04, 0.07, [0.83, 0.68, 0.27]);
+            } else {
+              mb.addPyramid(x, surfaceY, z, 0.07 + rnd(k + 9) * 0.09, 0.12, 5, [0.50, 0.47, 0.42]);
+            }
+          }
+
+          // Natural terrain props (corners if building exists, center if open)
+          if (t.terrain.id === 'peak') {
+            mb.addPyramid(wx - 0.38, surfaceY, wz - 0.34, 0.46, 0.78, 4, [0.52, 0.52, 0.58]);
+            mb.addPyramid(wx - 0.38, surfaceY + 0.48, wz - 0.34, 0.21, 0.34, 4, [0.92, 0.94, 0.98]);
+          } else if (t.terrain.id === 'hills') {
+            mb.addBox(wx - 0.42, surfaceY + 0.12, wz - 0.38, 0.58, 0.24, 0.54, [0.70, 0.60, 0.34]);
+          } else if (t.terrain.id === 'forest') {
+            [[-0.5, -0.45], [0.48, -0.48], [-0.46, 0.46]].forEach(([ox, oz]) => {
+              mb.addBox(wx + ox, surfaceY + 0.11, wz + oz, 0.12, 0.22, 0.12, [0.42, 0.26, 0.14]);
+              mb.addPyramid(wx + ox, surfaceY + 0.20, wz + oz, 0.25, 0.50, 6, [0.16, 0.44, 0.22]);
+            });
+          } else if (t.terrain.id === 'oasis') {
+            mb.addBox(wx + 0.38, surfaceY + 0.02, wz + 0.38, 0.65, 0.04, 0.60, [0.18, 0.64, 0.86]);
+          }
+
+          // 3D Structures & Capitals
+          if (t.isCapital) {
+            // Grand Capital Keep
+            const keepC = [0.88, 0.85, 0.78];
+            mb.addBox(wx, surfaceY + 0.28, wz, 0.86, 0.56, 0.86, keepC);
+            mb.addBox(wx, surfaceY + 0.62, wz, 0.48, 0.44, 0.48, keepC);
+            mb.addPyramid(wx, surfaceY + 0.84, wz, 0.42, 0.52, 4, baseC);
+            // 4 Corner Turrets
+            [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([ox, oz]) => {
+              mb.addBox(wx + ox, surfaceY + 0.34, wz + oz, 0.22, 0.68, 0.22, keepC);
+              mb.addPyramid(wx + ox, surfaceY + 0.68, wz + oz, 0.18, 0.26, 4, baseC);
+            });
+          } else if (t.building === 'fort') {
+            const wallC = [0.76, 0.76, 0.80];
+            mb.addBox(wx, surfaceY + 0.22, wz, 0.84, 0.44, 0.84, wallC);
+            [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([ox, oz]) => {
+              mb.addBox(wx + ox, surfaceY + 0.30, wz + oz, 0.22, 0.60, 0.22, [0.64, 0.66, 0.72]);
+            });
+          } else if (t.building === 'mine') {
+            mb.addBox(wx + 0.14, surfaceY + 0.20, wz + 0.10, 0.56, 0.40, 0.52, [0.44, 0.34, 0.24]);
+            mb.addBox(wx + 0.14, surfaceY + 0.44, wz + 0.10, 0.64, 0.10, 0.60, [0.58, 0.42, 0.22]);
+            mb.addPyramid(wx + 0.46, surfaceY, wz - 0.18, 0.22, 0.36, 4, [0.98, 0.80, 0.16]);
+          } else if (t.building === 'granary') {
+            mb.addBox(wx + 0.12, surfaceY + 0.22, wz + 0.10, 0.48, 0.44, 0.48, [0.86, 0.76, 0.52]);
+            mb.addPyramid(wx + 0.12, surfaceY + 0.44, wz + 0.10, 0.38, 0.32, 4, [0.76, 0.34, 0.22]);
+          } else if (t.building === 'market') {
+            mb.addBox(wx + 0.10, surfaceY + 0.18, wz + 0.10, 0.70, 0.36, 0.56, [0.90, 0.86, 0.78]);
+            mb.addPyramid(wx + 0.10, surfaceY + 0.36, wz + 0.10, 0.52, 0.28, 4, [0.22, 0.62, 0.78]);
+          }
+        }
+
+        const arr = mb.toFloat32();
+        staticCount = arr.length / 9;
+        gl.bindBuffer(gl.ARRAY_BUFFER, staticBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+      }
+
+      // ---- Game Logic ----
+      function createNewState() {
+        const terrainPool = [TERRAIN.PLAINS, TERRAIN.PLAINS, TERRAIN.HILLS, TERRAIN.FOREST, TERRAIN.OASIS, TERRAIN.PEAK];
+        const tiles = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const idx = r * COLS + c;
+            const terrain = terrainPool[Math.floor(Math.random() * terrainPool.length)];
+            tiles.push({
+              idx,
+              r,
+              c,
+              name: PROVINCE_NAMES[idx],
+              terrain,
+              owner: FACTION.NEUTRAL,
+              building: 'none',
+              garrison: 4 + Math.floor(Math.random() * 6),
+              isCapital: false
+            });
+          }
+        }
+
+        const pCap = tiles[ROWS * COLS - COLS];
+        pCap.name = 'Citadel Sol';
+        pCap.owner = FACTION.PLAYER;
+        pCap.isCapital = true;
+        pCap.terrain = TERRAIN.OASIS;
+        pCap.building = 'fort';
+        pCap.garrison = 14;
+
+        const pAdj1 = tiles[(ROWS - 2) * COLS];
+        pAdj1.owner = FACTION.PLAYER;
+        pAdj1.terrain = TERRAIN.HILLS;
+        pAdj1.building = 'mine';
+        pAdj1.garrison = 6;
+
+        const pAdj2 = tiles[ROWS * COLS - COLS + 1];
+        pAdj2.owner = FACTION.PLAYER;
+        pAdj2.terrain = TERRAIN.PLAINS;
+        pAdj2.building = 'granary';
+        pAdj2.garrison = 6;
+
+        const cCap = tiles[COLS - 1];
+        cCap.name = 'Crimson Keep';
+        cCap.owner = FACTION.CRIMSON;
+        cCap.isCapital = true;
+        cCap.terrain = TERRAIN.HILLS;
+        cCap.building = 'fort';
+        cCap.garrison = 16;
+
+        const cAdj = tiles[COLS - 2];
+        cAdj.owner = FACTION.CRIMSON;
+        cAdj.garrison = 8;
+
+        const aCap = tiles[0];
+        aCap.name = 'Azure Spire';
+        aCap.owner = FACTION.AZURE;
+        aCap.isCapital = true;
+        aCap.terrain = TERRAIN.OASIS;
+        aCap.building = 'fort';
+        aCap.garrison = 15;
+
+        const aAdj = tiles[1];
+        aAdj.owner = FACTION.AZURE;
+        aAdj.garrison = 8;
+
+        return {
+          turn: 1,
+          gold: 130,
+          food: 85,
+          renown: 50,
+          gameOver: null,
+          tiles,
+          logs: ['Your 3D Golden Reign begins at Citadel Sol. Orbit the map, build structures, and conquer!']
+        };
+      }
+
+      function saveGame() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            turn: state.turn,
+            gold: state.gold,
+            food: state.food,
+            renown: state.renown,
+            gameOver: state.gameOver,
+            logs: state.logs.slice(0, 6),
+            tiles: state.tiles.map(t => ({
+              idx: t.idx,
+              r: t.r,
+              c: t.c,
+              name: t.name,
+              terrainId: t.terrain.id,
+              owner: t.owner,
+              building: t.building,
+              garrison: t.garrison,
+              isCapital: t.isCapital
+            }))
+          }));
+        } catch (_) {}
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          const terrainMap = Object.values(TERRAIN).reduce((acc, t) => { acc[t.id] = t; return acc; }, {});
+          parsed.tiles = parsed.tiles.map(t => ({
+            ...t,
+            terrain: terrainMap[t.terrainId] || TERRAIN.PLAINS
+          }));
+          return parsed;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function addLog(msg) {
+        state.logs.unshift(`Turn ${state.turn}: ${msg}`);
+        if (state.logs.length > 6) state.logs.length = 6;
+      }
+
+      function neighbors(idx) {
+        const t = state.tiles[idx];
+        const res = [];
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = t.r + dr, nc = t.c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) res.push(state.tiles[nr * COLS + nc]);
+        }
+        return res;
+      }
+
+      function isAdjacentToPlayer(idx) {
+        return neighbors(idx).some(n => n.owner === FACTION.PLAYER);
+      }
+
+      function getPlayerIncome() {
+        let gold = 6, food = 4, troops = 0, count = 0;
+        for (const t of state.tiles) {
+          if (t.owner === FACTION.PLAYER) {
+            count++;
+            const b = BUILDINGS[t.building] || BUILDINGS.none;
+            gold += t.terrain.gold + b.gold + (t.isCapital ? 8 : 0);
+            food += t.terrain.food + b.food + (t.isCapital ? 6 : 0);
+            troops += t.garrison;
+          }
+        }
+        const upkeep = Math.floor(troops / 4);
+        if (season() === 'Winter') food = Math.floor(food / 2);
+        gold -= Math.floor(troops / 6); // army wages
+        return { gold, food: food - upkeep, troops, count };
+      }
+
+      function spawnBurst(idx, color) {
+        const [wx, , wz] = getTileWorldPos(state.tiles[idx]);
+        const y0 = 0.5 + state.tiles[idx].terrain.h;
+        for (let i = 0; i < 20; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 0.03 + Math.random() * 0.05;
+          particles.push({
+            x: wx, y: y0, z: wz,
+            vx: Math.cos(a) * sp,
+            vy: 0.05 + Math.random() * 0.08,
+            vz: Math.sin(a) * sp,
+            life: 1.0,
+            color
+          });
+        }
+      }
+
+      // ---- 3D Raycasting ----
+      function rayIntersectsBox(ro, rd, bmin, bmax) {
+        let tmin = -Infinity, tmax = Infinity;
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(rd[i]) < 1e-6) {
+            if (ro[i] < bmin[i] || ro[i] > bmax[i]) return null;
+          } else {
+            let t1 = (bmin[i] - ro[i]) / rd[i];
+            let t2 = (bmax[i] - ro[i]) / rd[i];
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+            tmin = Math.max(tmin, t1);
+            tmax = Math.min(tmax, t2);
+            if (tmin > tmax) return null;
+          }
+        }
+        return tmax >= 0 ? Math.max(0, tmin) : null;
+      }
+
+      function pickTileAtClient(clientX, clientY) {
+        const rect = glCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const { vp, width, height } = getCameraMatrices();
+        const invVP = mat4Invert(vp);
+        if (!invVP) return null;
+
+        const ndcX = (px / width) * 2 - 1;
+        const ndcY = 1 - (py / height) * 2;
+        const pNear = transformPoint(invVP, ndcX, ndcY, -1);
+        const pFar = transformPoint(invVP, ndcX, ndcY, 1);
+        let dx = pFar[0] - pNear[0], dy = pFar[1] - pNear[1], dz = pFar[2] - pNear[2];
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const rd = [dx / len, dy / len, dz / len];
+
+        let bestIdx = null;
+        let bestDist = Infinity;
+        for (const t of state.tiles) {
+          const [wx, , wz] = getTileWorldPos(t);
+          const topY = 0.27 + t.terrain.h + (t.isCapital ? 1.3 : (t.building !== 'none' ? 0.75 : 0.2));
+          const hit = rayIntersectsBox(pNear, rd, [wx - 1.0, -0.15, wz - 1.0], [wx + 1.0, topY, wz + 1.0]);
+          if (hit !== null && hit < bestDist) {
+            bestDist = hit;
+            bestIdx = t.idx;
+          }
+        }
+        return bestIdx;
+      }
+
+      // ---- Rendering Loop ----
+      function renderFrame(timeMs) {
+        const time = timeMs * 0.001;
+        const { vp, width, height } = getCameraMatrices();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (glCanvas.width !== Math.round(width * dpr) || glCanvas.height !== Math.round(height * dpr)) {
+          glCanvas.width = Math.round(width * dpr);
+          glCanvas.height = Math.round(height * dpr);
+          glCanvas.style.width = `${width}px`;
+          glCanvas.style.height = `${height}px`;
+          labelCanvas.width = Math.round(width * dpr);
+          labelCanvas.height = Math.round(height * dpr);
+        }
+
+        // Update particles
+        particles = particles.filter(p => p.life > 0.03);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.z += p.vz;
+          p.vy -= 0.0028;
+          p.life *= 0.94;
+        }
+
+        if (gl && glProg) {
+          const bgHex = getToken('--background', '#0f172a');
+          const bgVec = hexOrRgbToVec3(bgHex, [0.06, 0.09, 0.14]);
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+          gl.clearColor(bgVec[0], bgVec[1], bgVec[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          gl.useProgram(glProg.prog);
+          gl.uniformMatrix4fv(glProg.uMVP, false, vp);
+          gl.uniform1f(glProg.uTime, time);
+          gl.uniform1f(glProg.uSnow, season() === 'Winter' ? 1 : 0);
+          gl.uniform3f(glProg.uSunDir, 0.55, 0.95, 0.42);
+          gl.uniform3f(glProg.uFogColor, bgVec[0], bgVec[1], bgVec[2]);
+
+          const bindAttribs = () => {
+            gl.enableVertexAttribArray(glProg.aPos);
+            gl.vertexAttribPointer(glProg.aPos, 3, gl.FLOAT, false, 36, 0);
+            gl.enableVertexAttribArray(glProg.aNormal);
+            gl.vertexAttribPointer(glProg.aNormal, 3, gl.FLOAT, false, 36, 12);
+            gl.enableVertexAttribArray(glProg.aColor);
+            gl.vertexAttribPointer(glProg.aColor, 3, gl.FLOAT, false, 36, 24);
+          };
+
+          // Draw static terrain + buildings
+          if (staticCount > 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, staticBuf);
+            bindAttribs();
+            gl.drawArrays(gl.TRIANGLES, 0, staticCount);
+          }
+
+          // Dynamic animated meshes (selection rings, floating crowns, banners, particles)
+          const dyn = createMeshBuilder();
+          for (const t of state.tiles) {
+            const [wx, , wz] = getTileWorldPos(t);
+            const surfaceY = 0.27 + t.terrain.h;
+
+            // Floating rotating golden crown/gem above Capitals
+            if (t.isCapital) {
+              const bob = Math.sin(time * 2.5 + t.idx) * 0.09;
+              const col = t.owner === FACTION.PLAYER
+                ? [1.0, 0.84, 0.20]
+                : (t.owner === FACTION.CRIMSON ? [1.0, 0.35, 0.35] : [0.38, 0.68, 1.0]);
+              dyn.addPyramid(wx, surfaceY + 1.48 + bob, wz, 0.18, 0.24, 4, col);
+            }
+
+            // Animated troop standard flag on left edge of tile
+            if (t.garrison > 0) {
+              const flagCol = t.owner === FACTION.PLAYER
+                ? [0.98, 0.78, 0.18]
+                : (t.owner === FACTION.CRIMSON ? [0.92, 0.28, 0.28] : (t.owner === FACTION.AZURE ? [0.28, 0.58, 0.96] : [0.70, 0.72, 0.76]));
+              const poleX = wx - 0.66, poleZ = wz + 0.64;
+              dyn.addBox(poleX, surfaceY + 0.26, poleZ, 0.05, 0.52, 0.05, [0.85, 0.85, 0.85]);
+              const wave = Math.sin(time * 4.5 + t.idx) * 0.03;
+              dyn.addBox(poleX + 0.14, surfaceY + 0.42 + wave, poleZ, 0.24, 0.15, 0.04, flagCol);
+            }
+
+            const men = Math.min(14, Math.ceil(t.garrison / 3));
+            const coat = t.owner === FACTION.PLAYER ? [0.80, 0.60, 0.15] : t.owner === FACTION.CRIMSON ? [0.65, 0.15, 0.15] : t.owner === FACTION.AZURE ? [0.15, 0.35, 0.70] : [0.40, 0.34, 0.28];
+            for (let k = 0; k < men; k++) {
+              const x = wx - 0.42 + (k % 7) * 0.18, z = wz + 0.56 + Math.floor(k / 7) * 0.2;
+              const y = surfaceY + Math.abs(Math.sin(time * 2 + k + t.idx)) * 0.012;
+              dyn.addBox(x, y + 0.08, z, 0.08, 0.16, 0.06, coat);
+              dyn.addBox(x, y + 0.19, z, 0.06, 0.06, 0.06, [0.80, 0.62, 0.48]);
+              dyn.addBox(x + 0.055, y + 0.17, z, 0.015, 0.32, 0.015, [0.75, 0.75, 0.78]);
+            }
+
+            // Selection / Hover / Attackable target border rails
+            const isSel = selectedIndex === t.idx;
+            const isHov = hoveredIndex === t.idx;
+            const canAtk = t.owner !== FACTION.PLAYER && isAdjacentToPlayer(t.idx);
+            if (isSel || isHov || canAtk) {
+              const pulse = isSel ? 0.06 * Math.sin(time * 5.0) : 0;
+              const ringY = surfaceY + 0.06 + pulse;
+              const ringC = isSel
+                ? [1.0, 1.0, 1.0]
+                : (isHov ? [0.95, 0.95, 0.65] : [0.98, 0.76, 0.20]);
+              const thick = isSel ? 0.08 : 0.045;
+              dyn.addBox(wx, ringY, wz - 0.94, 1.96, thick, thick, ringC);
+              dyn.addBox(wx, ringY, wz + 0.94, 1.96, thick, thick, ringC);
+              dyn.addBox(wx - 0.94, ringY, wz, thick, thick, 1.96, ringC);
+              dyn.addBox(wx + 0.94, ringY, wz, thick, thick, 1.96, ringC);
+            }
+          }
+
+          for (const p of particles) {
+            const sz = 0.11 * p.life;
+            dyn.addBox(p.x, p.y, p.z, sz, sz, sz, p.color);
+          }
+
+          const dynArr = dyn.toFloat32();
+          if (dynArr.length > 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, dynamicBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, dynArr, gl.DYNAMIC_DRAW);
+            bindAttribs();
+            gl.drawArrays(gl.TRIANGLES, 0, dynArr.length / 9);
+          }
+        }
+
+        // 2D Crisp Overlay Labels projected from 3D world coords
+        labelCtx.save();
+        labelCtx.scale(dpr, dpr);
+        labelCtx.clearRect(0, 0, width, height);
+
+        const isLight = document.documentElement.classList.contains('light');
+        const fgCol = getToken('--foreground', '#fafafa');
+        const items = [];
+
+        for (const t of state.tiles) {
+          const [wx, , wz] = getTileWorldPos(t);
+          const worldY = 0.35 + t.terrain.h + (t.isCapital ? 1.05 : 0.45);
+          const ndc = transformPoint(vp, wx, worldY, wz);
+          if (ndc[3] > 0 && ndc[2] >= -1 && ndc[2] <= 1) {
+            items.push({
+              t,
+              sx: (ndc[0] * 0.5 + 0.5) * width,
+              sy: (0.5 - ndc[1] * 0.5) * height,
+              depth: ndc[2]
+            });
+          }
+        }
+        // Draw far labels first so closer ones stay on top
+        items.sort((a, b) => b.depth - a.depth);
+
+        for (const { t, sx, sy } of items) {
+          if (sx < -40 || sx > width + 40 || sy < -20 || sy > height + 20) continue;
+          const isSel = selectedIndex === t.idx;
+          const badge = `${t.isCapital ? '👑 ' : ''}⚔ ${t.garrison}`;
+          labelCtx.font = 'bold 12px sans-serif';
+          const bw = labelCtx.measureText(badge).width + 12;
+          const bx = sx - bw / 2;
+          const by = sy - 12;
+
+          labelCtx.fillStyle = isSel
+            ? (isLight ? 'rgba(255,255,255,0.95)' : 'rgba(15,23,42,0.95)')
+            : (isLight ? 'rgba(255,255,255,0.82)' : 'rgba(15,23,42,0.78)');
+          labelCtx.strokeStyle = isSel ? fgCol : (isLight ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.22)');
+          labelCtx.lineWidth = isSel ? 1.5 : 1;
+
+          labelCtx.beginPath();
+          labelCtx.roundRect(bx, by, bw, 20, 6);
+          labelCtx.fill();
+          labelCtx.stroke();
+
+          labelCtx.fillStyle = fgCol;
+          labelCtx.textAlign = 'center';
+          labelCtx.textBaseline = 'middle';
+          labelCtx.fillText(badge, sx, by + 10);
+
+          if (isSel || cam.dist < 14.5) {
+            labelCtx.font = '12px sans-serif';
+            const nw = labelCtx.measureText(t.name).width + 10;
+            labelCtx.fillStyle = isLight ? 'rgba(255,255,255,0.78)' : 'rgba(15,23,42,0.78)';
+            labelCtx.beginPath();
+            labelCtx.roundRect(sx - nw / 2, by + 22, nw, 18, 4);
+            labelCtx.fill();
+            labelCtx.fillStyle = fgCol;
+            labelCtx.fillText(t.name, sx, by + 31);
+          }
+        }
+        labelCtx.restore();
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // ---- UI & Actions ----
+      function renderUI() {
+        renderUIBase();
+        document.getElementById('turnSubtitle').textContent += ` · ${season()}`;
+      }
+
+      function renderUIBase() {
+        const inc = getPlayerIncome();
+        document.getElementById('turnSubtitle').textContent =
+          `Year ${Math.ceil(state.turn / 4)} · Turn ${state.turn} · Hold ${WIN_PROVINCES} provinces or reach ${WIN_RENOWN} Renown`;
+        document.getElementById('goldVal').textContent = state.gold;
+        document.getElementById('goldIncome').textContent = `${inc.gold >= 0 ? "+" : ""}${inc.gold}/t`;
+        document.getElementById('foodVal').textContent = state.food;
+        document.getElementById('foodIncome').textContent = `${inc.food >= 0 ? '+' : ''}${inc.food}/t`;
+        document.getElementById('foodIncome').className = `text-xs tabular-nums ${inc.food >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+        document.getElementById('armyVal').textContent = inc.troops;
+        document.getElementById('landVal').textContent = `${inc.count} / ${WIN_PROVINCES}`;
+        document.getElementById('renownVal').textContent = state.renown;
+
+        const logEl = document.getElementById('logList');
+        logEl.innerHTML = '';
+        for (const entry of state.logs) {
+          const li = document.createElement('li');
+          li.className = 'text-xs text-[var(--muted-foreground)] leading-snug';
+          li.textContent = entry;
+          logEl.appendChild(li);
+        }
+
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const factionEl = document.getElementById('tileFaction');
+        const nameEl = document.getElementById('tileName');
+        const badgeEl = document.getElementById('tileBadge');
+        const detailsEl = document.getElementById('tileDetails');
+        const actionPanel = document.getElementById('actionPanel');
+        actionPanel.innerHTML = '';
+
+        if (selectedIndex === null || !state.tiles[selectedIndex]) {
+          factionEl.textContent = 'Select a province';
+          nameEl.textContent = '—';
+          badgeEl.textContent = 'Realm';
+          detailsEl.textContent = 'Click any 3D province on the map to inspect resources, construct buildings, or march your armies.';
+          return;
+        }
+
+        const t = state.tiles[selectedIndex];
+        const b = BUILDINGS[t.building] || BUILDINGS.none;
+        const ownerNames = {
+          [FACTION.PLAYER]: 'Golden Empire (Yours)',
+          [FACTION.CRIMSON]: 'Crimson Khanate',
+          [FACTION.AZURE]: 'Azure League',
+          [FACTION.NEUTRAL]: 'Independent Freeholds'
+        };
+
+        factionEl.textContent = ownerNames[t.owner];
+        nameEl.textContent = `${t.isCapital ? '👑 ' : ''}${t.name}`;
+        badgeEl.textContent = `${t.terrain.icon} ${t.terrain.label}`;
+
+        const defense = t.garrison + t.terrain.defBonus + b.def + (t.isCapital ? 5 : 0);
+        detailsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2">
+              <div class="text-xs text-[var(--muted-foreground)]">Garrison / Defense</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5">⚔ ${t.garrison} troops (🛡 ${defense})</div>
+            </div>
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2">
+              <div class="text-xs text-[var(--muted-foreground)]">3D Structure</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5">${b.name}</div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1">
+            Yield: <strong class="text-[var(--foreground)]">+${t.terrain.gold + b.gold} Gold</strong>,
+            <strong class="text-[var(--foreground)]">+${t.terrain.food + b.food} Food</strong>/t · Terrain Def +${t.terrain.defBonus}
+          </div>
+        `;
+
+        if (state.gameOver) return;
+
+        if (t.owner === FACTION.PLAYER) {
+          const recruitBtn = document.createElement('button');
+          recruitBtn.type = 'button';
+          recruitBtn.className = 'w-full text-left px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 disabled:opacity-45 cursor-pointer flex items-center justify-between';
+          recruitBtn.disabled = state.gold < 25 || state.food < 10;
+          recruitBtn.innerHTML = `<span>Recruit +6 Troops</span><span>25 Gold · 10 Food</span>`;
+          recruitBtn.onclick = () => {
+            if (state.gold < 25 || state.food < 10) return;
+            state.gold -= 25;
+            state.food -= 10;
+            t.garrison += 6;
+            playTone('build');
+            spawnBurst(t.idx, [0.30, 0.65, 1.0]);
+            addLog(`Recruited 6 soldiers in ${t.name}.`);
+            saveGame();
+            renderUI();
+          };
+          actionPanel.appendChild(recruitBtn);
+
+          const donors = neighbors(t.idx).filter(n => n.owner === FACTION.PLAYER && n.garrison > 2);
+          if (donors.length > 0) {
+            const bestDonor = donors.sort((a, b2) => b2.garrison - a.garrison)[0];
+            const moveAmt = Math.floor((bestDonor.garrison - 1) / 2);
+            if (moveAmt > 0) {
+              const reinforceBtn = document.createElement('button');
+              reinforceBtn.type = 'button';
+              reinforceBtn.className = 'w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 cursor-pointer flex items-center justify-between';
+              reinforceBtn.innerHTML = `<span>Reinforce from ${bestDonor.name}</span><span>+${moveAmt} troops</span>`;
+              reinforceBtn.onclick = () => {
+                bestDonor.garrison -= moveAmt;
+                t.garrison += moveAmt;
+                playTone('select');
+                addLog(`Marched ${moveAmt} troops from ${bestDonor.name} to ${t.name}.`);
+                saveGame();
+                renderUI();
+              };
+              actionPanel.appendChild(reinforceBtn);
+            }
+          }
+
+          const buildHeading = document.createElement('div');
+          buildHeading.className = 'text-xs font-semibold text-[var(--muted-foreground)] pt-2';
+          buildHeading.textContent = t.building === 'none' ? 'Construct 3D Structure' : 'Replace 3D Structure';
+          actionPanel.appendChild(buildHeading);
+
+          ['mine', 'granary', 'market', 'fort'].forEach(key => {
+            if (t.building === key) return;
+            const cfg = BUILDINGS[key];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs hover:opacity-85 disabled:opacity-45 cursor-pointer flex items-center justify-between gap-2';
+            btn.disabled = state.gold < cfg.costGold || state.food < cfg.costFood;
+            const bonusTxt = [
+              cfg.gold ? `+${cfg.gold}G` : '',
+              cfg.food ? `+${cfg.food}F` : '',
+              cfg.def ? `+${cfg.def} Def` : ''
+            ].filter(Boolean).join(' ');
+            btn.innerHTML = `<span>${cfg.badge} ${cfg.name} (${bonusTxt})</span><span class="text-[var(--muted-foreground)] shrink-0">${cfg.costGold}G · ${cfg.costFood}F</span>`;
+            btn.onclick = () => {
+              if (state.gold < cfg.costGold || state.food < cfg.costFood) return;
+              state.gold -= cfg.costGold;
+              state.food -= cfg.costFood;
+              t.building = key;
+              state.renown += 15;
+              playTone('build');
+              spawnBurst(t.idx, [0.98, 0.78, 0.18]);
+              addLog(`Built ${cfg.name} in ${t.name} (+15 Renown).`);
+              rebuildStaticScene();
+              checkVictory();
+              saveGame();
+              renderUI();
+            };
+            actionPanel.appendChild(btn);
+          });
+        } else {
+          const adjOwned = neighbors(t.idx).filter(n => n.owner === FACTION.PLAYER && n.garrison >= 3);
+          if (adjOwned.length === 0) {
+            const note = document.createElement('div');
+            note.className = 'text-xs text-[var(--muted-foreground)] p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)]';
+            note.textContent = 'To invade this province, you must control an adjacent province with at least 3 troops.';
+            actionPanel.appendChild(note);
+          } else {
+            const totalAvailable = adjOwned.reduce((acc, n) => acc + Math.max(0, n.garrison - 1), 0);
+            const attackBtn = document.createElement('button');
+            attackBtn.type = 'button';
+            attackBtn.className = 'w-full px-3 py-2.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold hover:opacity-90 cursor-pointer flex items-center justify-between';
+            attackBtn.innerHTML = `<span>⚔ March & Conquer (${armySize(adjOwned)} attackers)</span><span>${winChance(t, adjOwned)}% to win</span>`;
+            attackBtn.onclick = () => invadeProvince(t, adjOwned);
+            actionPanel.appendChild(attackBtn);
+
+            if (t.owner === FACTION.NEUTRAL) {
+              const annexCost = 40 + t.garrison * 4;
+              const diploBtn = document.createElement('button');
+              diploBtn.type = 'button';
+              diploBtn.className = 'w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 disabled:opacity-45 cursor-pointer flex items-center justify-between';
+              diploBtn.disabled = state.gold < annexCost;
+              diploBtn.innerHTML = `<span>👑 Royal Charter (Peaceful Annex)</span><span>${annexCost} Gold</span>`;
+              diploBtn.onclick = () => {
+                if (state.gold < annexCost) return;
+                state.gold -= annexCost;
+                t.owner = FACTION.PLAYER;
+                t.garrison = Math.max(3, Math.floor(t.garrison / 2));
+                state.renown += 35;
+                playTone('victory');
+                spawnBurst(t.idx, [0.98, 0.80, 0.20]);
+                addLog(`${t.name} peacefully swore fealty to the Golden Empire (+35 Renown)!`);
+                rebuildStaticScene();
+                checkVictory();
+                saveGame();
+                renderUI();
+              };
+              actionPanel.appendChild(diploBtn);
+            }
+          }
+        }
+      }
+
+      function season() {
+        return ['Spring', 'Summer', 'Autumn', 'Winter'][((state ? state.turn : 1) - 1) % 4];
+      }
+
+      function defenceMult(t) {
+        const b = BUILDINGS[t.building] || BUILDINGS.none;
+        return 1 + (t.terrain.defBonus + b.def) * 0.06 + (t.isCapital ? 0.25 : 0);
+      }
+
+      // Both sides lose men each round; attackers retreat after heavy losses.
+      function fight(attackers, target) {
+        let a = attackers, d = target.garrison;
+        const weather = season() === 'Winter' ? 0.8 : 1;
+        const mult = defenceMult(target);
+        while (d >= 0.5 && a > attackers * 0.4) {
+          const hitD = a * 0.22 * weather * (0.6 + Math.random() * 0.8);
+          const hitA = d * 0.22 * mult * (0.6 + Math.random() * 0.8);
+          d -= hitD;
+          a -= hitA;
+        }
+        return { win: d < 0.5 && a >= 1, a: Math.max(0, Math.round(a)), d: Math.max(1, Math.round(d)) };
+      }
+
+      function armySize(adjOwned) {
+        return adjOwned.reduce((n, t) => n + Math.max(1, Math.floor((t.garrison - 1) * 0.75)), 0);
+      }
+
+      function winChance(target, adjOwned) {
+        let wins = 0;
+        for (let i = 0; i < 300; i++) if (fight(armySize(adjOwned), target).win) wins++;
+        return Math.round(wins / 3);
+      }
+
+      function invadeProvince(target, adjOwned) {
+        let attackForce = 0;
+        for (const n of adjOwned) {
+          const sent = Math.max(1, Math.floor((n.garrison - 1) * 0.75));
+          n.garrison -= sent;
+          attackForce += sent;
+        }
+
+        const result = fight(attackForce, target);
+        const lost = attackForce - result.a;
+        const killed = target.garrison - (result.win ? 0 : result.d);
+        addLog(`Battle of ${target.name}: you lost ${lost} men, the defenders lost ${killed}.`);
+        if (result.win) {
+          const survivors = Math.max(1, result.a);
+          const wasCapital = target.isCapital;
+          target.owner = FACTION.PLAYER;
+          target.isCapital = false;
+          target.garrison = survivors;
+          const loot = wasCapital ? 90 : 30;
+          const renownGain = wasCapital ? 140 : 45;
+          state.gold += loot;
+          state.renown += renownGain;
+          playTone('victory');
+          spawnBurst(target.idx, [0.98, 0.80, 0.20]);
+          addLog(`Conquered ${target.name}! Captured ${loot} Gold and +${renownGain} Renown.`);
+          rebuildStaticScene();
+          checkVictory();
+        } else {
+          const remainingDef = result.d;
+          if (adjOwned[0]) adjOwned[0].garrison += result.a; // survivors retreat
+          target.garrison = remainingDef;
+          playTone('battle');
+          spawnBurst(target.idx, [0.95, 0.28, 0.28]);
+          addLog(`Assault on ${target.name} was repulsed! Enemy garrison weakened to ${remainingDef}.`);
+        }
+
+        saveGame();
+        renderUI();
+      }
+
+      function runAI(faction) {
+        const owned = state.tiles.filter(t => t.owner === faction);
+        if (owned.length === 0) return;
+
+        const strong = owned.sort((a, b2) => b2.garrison - a.garrison)[0];
+        strong.garrison += 2 + Math.floor(state.turn / 5);
+
+        if (strong.garrison >= 10 && Math.random() < 0.65) {
+          const targets = neighbors(strong.idx).filter(n => n.owner !== faction);
+          if (targets.length > 0) {
+            targets.sort((a, b2) => a.garrison - b2.garrison);
+            const prey = targets[0];
+            const sent = Math.floor(strong.garrison * 0.6);
+            if (sent > prey.garrison * defenceMult(prey) + 1) {
+              const result = fight(sent, prey);
+              strong.garrison -= sent;
+              if (!result.win) {
+                strong.garrison += result.a;
+                prey.garrison = result.d;
+                return true;
+              }
+              const prevOwner = prey.owner;
+              prey.owner = faction;
+              prey.isCapital = false;
+              prey.garrison = Math.max(1, result.a);
+              if (prevOwner === FACTION.PLAYER) {
+                playTone('battle');
+                spawnBurst(prey.idx, [0.95, 0.28, 0.28]);
+                addLog(`Alert! ${faction === FACTION.CRIMSON ? 'Crimson Khanate' : 'Azure League'} seized ${prey.name}!`);
+              }
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function checkVictory() {
+        if (state.gameOver) return;
+        const playerTiles = state.tiles.filter(t => t.owner === FACTION.PLAYER);
+        const rivalCapitals = state.tiles.filter(t => (t.owner === FACTION.CRIMSON || t.owner === FACTION.AZURE) && t.isCapital);
+
+        if (playerTiles.length === 0) {
+          state.gameOver = 'defeat';
+          showInfoModal('The Empire Has Fallen', 'Your last province fell to rival invaders. Start a New Reign to reclaim the crown!', 'Start New Reign', () => resetGame());
+          return;
+        }
+
+        if (playerTiles.length >= WIN_PROVINCES || rivalCapitals.length === 0 || state.renown >= WIN_RENOWN) {
+          state.gameOver = 'victory';
+          playTone('victory');
+          const reason = rivalCapitals.length === 0
+            ? 'All rival capitals have fallen beneath your banners!'
+            : (playerTiles.length >= WIN_PROVINCES ? `You united ${playerTiles.length} provinces under the Golden Crown!` : `Your imperial renown reached ${state.renown}!`);
+          showInfoModal('All Hail the Golden Empire!', `${reason} Final score: Turn ${state.turn}, ${state.renown} Renown.`, 'Play Again', () => resetGame());
+        }
+      }
+
+      function endTurn() {
+        if (state.gameOver) return;
+        const inc = getPlayerIncome();
+        state.turn += 1;
+        state.gold += inc.gold;
+        if (state.gold < 0) {
+          state.gold = 0;
+          state.tiles.forEach(t => { if (t.owner === FACTION.PLAYER && t.garrison > 2) t.garrison -= 1; });
+          addLog('Unpaid soldiers deserted.');
+        }
+        state.food = Math.max(0, state.food + inc.food);
+        state.renown += Math.floor(inc.count * 2);
+
+        if (inc.food < 0 && state.food === 0) {
+          for (const t of state.tiles) {
+            if (t.owner === FACTION.PLAYER && t.garrison > 2) t.garrison -= 1;
+          }
+          addLog('Granaries ran empty! Some garrisons lost 1 soldier to hunger.');
+        }
+
+        const cChanged = runAI(FACTION.CRIMSON);
+        const aChanged = runAI(FACTION.AZURE);
+        if (cChanged || aChanged) rebuildStaticScene();
+
+        playTone('turn');
+        checkVictory();
+        saveGame();
+        renderUI();
+
+        if (!state.gameOver && state.turn % 3 === 0) {
+          triggerEvent();
+        }
+      }
+
+      function triggerEvent() {
+        const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+        const modal = document.getElementById('eventModal');
+        document.getElementById('eventTitle').textContent = ev.title;
+        document.getElementById('eventDesc').textContent = ev.desc;
+        const choicesEl = document.getElementById('eventChoices');
+        choicesEl.innerHTML = '';
+
+        ev.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const allowed = ch.condition ? ch.condition(state) : true;
+          btn.disabled = !allowed;
+          btn.className = 'w-full text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium hover:opacity-85 disabled:opacity-45 cursor-pointer';
+          btn.textContent = ch.label;
+          btn.onclick = () => {
+            const note = ch.fn(state);
+            addLog(note);
+            modal.classList.add('hidden');
+            playTone('build');
+            checkVictory();
+            saveGame();
+            renderUI();
+          };
+          choicesEl.appendChild(btn);
+        });
+
+        modal.classList.remove('hidden');
+      }
+
+      function showInfoModal(title, htmlText, btnLabel, onConfirm) {
+        const modal = document.getElementById('infoModal');
+        document.getElementById('infoTitle').textContent = title;
+        document.getElementById('infoBody').innerHTML = `<p>${htmlText}</p>`;
+        const btn = document.getElementById('infoPrimaryBtn');
+        btn.textContent = btnLabel;
+        btn.onclick = () => {
+          modal.classList.add('hidden');
+          if (onConfirm) onConfirm();
+        };
+        modal.classList.remove('hidden');
+      }
+
+      function resetGame() {
+        state = createNewState();
+        selectedIndex = state.tiles.findIndex(t => t.owner === FACTION.PLAYER && t.isCapital);
+        rebuildStaticScene();
+        saveGame();
+        renderUI();
+      }
+
+      // ---- Pointer Orbit & Picking ----
+      glCanvas.addEventListener('pointerdown', (e) => {
+        dragState.active = true;
+        dragState.moved = false;
+        dragState.startX = e.clientX;
+        dragState.startY = e.clientY;
+        dragState.lastX = e.clientX;
+        dragState.lastY = e.clientY;
+        glCanvas.setPointerCapture(e.pointerId);
+      });
+
+      glCanvas.addEventListener('pointermove', (e) => {
+        if (dragState.active) {
+          const dx = e.clientX - dragState.lastX;
+          const dy = e.clientY - dragState.lastY;
+          if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 5) {
+            dragState.moved = true;
+          }
+          cam.yaw -= dx * 0.008;
+          cam.pitch = Math.max(0.32, Math.min(1.42, cam.pitch + dy * 0.008));
+          dragState.lastX = e.clientX;
+          dragState.lastY = e.clientY;
+        } else {
+          hoveredIndex = pickTileAtClient(e.clientX, e.clientY);
+        }
+      });
+
+      glCanvas.addEventListener('pointerup', (e) => {
+        if (!dragState.active) return;
+        dragState.active = false;
+        if (!dragState.moved) {
+          const picked = pickTileAtClient(e.clientX, e.clientY);
+          if (picked !== null) {
+            selectedIndex = picked;
+            playTone('select');
+            renderInspector();
+          }
+        }
+      });
+
+      glCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.dist = Math.max(9.5, Math.min(28, cam.dist + e.deltaY * 0.012));
+      }, { passive: false });
+
+      document.getElementById('rotLeftBtn').addEventListener('click', () => { cam.yaw -= 0.35; });
+      document.getElementById('rotRightBtn').addEventListener('click', () => { cam.yaw += 0.35; });
+      document.getElementById('zoomInBtn').addEventListener('click', () => { cam.dist = Math.max(9.5, cam.dist - 2.0); });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => { cam.dist = Math.min(28, cam.dist + 2.0); });
+      document.getElementById('resetCamBtn').addEventListener('click', () => { cam = { yaw: -0.42, pitch: 0.78, dist: 17.5 }; });
+
+      document.getElementById('endTurnBtn').addEventListener('click', endTurn);
+      document.getElementById('newGameBtn').addEventListener('click', () => {
+        playTone('select');
+        resetGame();
+      });
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = `Sound: ${soundEnabled ? 'On' : 'Off'}`;
+        if (soundEnabled) playTone('select');
+      });
+      document.getElementById('helpBtn').addEventListener('click', () => {
+        showInfoModal(
+          'How to Rule THE GOLDEN EMPIRE 3D',
+          'Battles cost both sides men; forts and rough ground favour the defender. Winter halves food and slows attacks. Soldiers need wages.<br><br>1) Drag on the 3D map to orbit, scroll to zoom, and click any province to select it.<br><br>2) Build 3D Gold Mines, Granaries, Bazaars, or Stone Fortresses on your golden territories.<br><br>3) Recruit troops and click adjacent rival or neutral provinces to invade or peacefully annex them.<br><br>4) Win by holding <strong>18 provinces</strong>, capturing both rival capitals, or reaching <strong>1,000 Renown</strong>.',
+          'Back to Realm'
+        );
+      });
+
+      initWebGL();
+      state = loadGame() || createNewState();
+      selectedIndex = state.tiles.findIndex(t => t.owner === FACTION.PLAYER && t.isCapital);
+      if (selectedIndex < 0) selectedIndex = 0;
+      rebuildStaticScene();
+      renderUI();
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
